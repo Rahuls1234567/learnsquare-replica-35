@@ -190,6 +190,7 @@ model JobApplication {
   dob        DateTime @db.Date
   address    String   @db.Text
   mobile     String
+  yearsOfExperience Int?
   comments   String?  @db.Text
   resumeFile String
   resumeName String

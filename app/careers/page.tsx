@@ -25,6 +25,7 @@ type ApplicationForm = {
     name: string;
     email: string;
     dob: string;
+    yearsOfExperience: number | undefined;
     address: string;
     mobile: string;
     resume: FileList | null;
@@ -33,7 +34,7 @@ type ApplicationForm = {
 };
 
 const EMPTY: ApplicationForm = {
-    name: "", email: "", dob: "", address: "", mobile: "", resume: null, comments: "", website: "",
+    name: "", email: "", dob: "", address: "", mobile: "", yearsOfExperience: undefined, resume: null, comments: "", website: "",
 };
 
 export default function CareersPage() {
@@ -54,8 +55,8 @@ export default function CareersPage() {
         mutationFn: async (data: ApplicationForm) => {
             const body = new FormData();
             body.append("openingId", String(selected!.id));
-            (["name", "email", "dob", "address", "mobile", "comments", "website"] as const)
-                .forEach((key) => body.append(key, data[key]));
+            (["name", "email", "dob", "address", "mobile", "yearsOfExperience", "comments", "website"] as const)
+                .forEach((key) => body.append(key, String(data[key])));
             body.append("resume", data.resume![0]);
             // Let the browser set the multipart boundary (apiClient defaults to JSON).
             return apiClient.post("/careers/apply", body, { headers: { "Content-Type": undefined } });
@@ -151,6 +152,12 @@ export default function CareersPage() {
                             <Label htmlFor="address">Address *</Label>
                             <Textarea id="address" autoComplete="street-address" rows={3} maxLength={500} aria-invalid={!!errors.address} className={`rounded-xl bg-white ${errors.address ? "border-red-500/60" : "border-slate-200"}`} {...register("address", rules.required("Address"))} />
                             <FieldError message={errors.address?.message} />
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="yearsOfExperience">Years of experience *</Label>
+                            <Input id="yearsOfExperience" type="number" min="0" max="60" step="1" inputMode="numeric" aria-invalid={!!errors.yearsOfExperience} className={fieldClass(errors.yearsOfExperience)} {...register("yearsOfExperience", { required: "Years of experience is required", min: { value: 0, message: "Enter 0 or more years" }, max: { value: 60, message: "Enter 60 years or fewer" }, valueAsNumber: true })} />
+                            <FieldError message={errors.yearsOfExperience?.message} />
                         </div>
 
                         <div className="space-y-2 md:col-span-2">

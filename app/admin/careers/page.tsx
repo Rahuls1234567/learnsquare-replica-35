@@ -20,6 +20,7 @@ type Application = {
     dob: string;
     address: string;
     mobile: string;
+    yearsOfExperience: number | null;
     comments: string | null;
     resumeName: string;
     remarks: string | null;
@@ -166,6 +167,7 @@ export default function AdminCareersPage() {
                                             <dl className="grid gap-3 sm:grid-cols-2 text-sm">
                                                 <div><dt className="text-slate-500">Email</dt><dd><a href={`mailto:${a.email}`} className="text-indigo-600 break-all">{a.email}</a></dd></div>
                                                 <div><dt className="text-slate-500">Mobile</dt><dd><a href={`tel:${a.mobile}`} className="text-indigo-600">{a.mobile}</a></dd></div>
+                                                <div><dt className="text-slate-500">Years of experience</dt><dd>{a.yearsOfExperience === null ? "Not provided" : `${a.yearsOfExperience} ${a.yearsOfExperience === 1 ? "year" : "years"}`}</dd></div>
                                                 <div><dt className="text-slate-500">Date of birth</dt><dd>{formatDate(a.dob, "UTC")}</dd></div>
                                                 <div><dt className="text-slate-500">Address</dt><dd className="whitespace-pre-line break-words">{a.address}</dd></div>
                                                 <div className="sm:col-span-2"><dt className="text-slate-500">Comments / questions</dt><dd className="whitespace-pre-line break-words">{a.comments || "-"}</dd></div>

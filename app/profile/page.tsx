@@ -17,22 +17,40 @@ type ChangePasswordForm = { currentPassword: string; newPassword: string };
 export default function ProfilePage() {
     const router = useRouter();
     const [auth, setAuth] = useState<ReturnType<typeof getAuthFromCookie>>(null);
+    const [authChecked, setAuthChecked] = useState(false);
     const [loading, setLoading] = useState(false);
     const [showCurrent, setShowCurrent] = useState(false);
     const [showNew, setShowNew] = useState(false);
 
     useEffect(() => {
-        setAuth(getAuthFromCookie());
+        let active = true;
+        fetch("/api/session", { credentials: "include", cache: "no-store" })
+            .then(async (res) => {
+                if (!res.ok) throw new Error("Not signed in");
+                const data = await res.json();
+                if (active) {
+                    setAuth(data.user ? { ...data.user, isAdmin: !!data.isAdmin } : null);
+                    setAuthChecked(true);
+                }
+            })
+            .catch(() => {
+                if (active) {
+                    clearAuthCookie();
+                    setAuth(null);
+                    setAuthChecked(true);
+                }
+            });
+        return () => { active = false; };
     }, []);
 
-    const { register, handleSubmit, reset, formState: { errors } } = useForm<ChangePasswordForm>();
+    const { register, handleSubmit, reset } = useForm<ChangePasswordForm>();
 
     useEffect(() => {
-        if (auth === null) return;
+        if (!authChecked) return;
         if (!auth) {
             router.replace("/login");
         }
-    }, [auth, router]);
+    }, [auth, authChecked, router]);
 
     const onSubmit = async (data: ChangePasswordForm) => {
         setLoading(true);
@@ -65,7 +83,7 @@ export default function ProfilePage() {
         router.replace("/login");
     };
 
-    if (!auth) {
+    if (!authChecked || !auth) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-slate-50">
                 <p className="text-slate-500">Loading...</p>

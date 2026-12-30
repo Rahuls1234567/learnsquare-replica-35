@@ -31,6 +31,7 @@ export async function POST(request: Request) {
         const dob = text("dob", 10);
         const address = text("address", 500);
         const mobile = text("mobile", 20);
+        const yearsOfExperience = Number(form.get("yearsOfExperience"));
         const comments = text("comments", 2000);
         const file = form.get("resume");
         const resume = file instanceof File ? file : null;
@@ -38,6 +39,9 @@ export async function POST(request: Request) {
         if (!name || !address) return bad("Name and address are required");
         if (!EMAIL_RE.test(email)) return bad("Enter a valid email address");
         if (!isValidPhone(mobile)) return bad("Enter a valid 10-digit mobile number");
+        if (!Number.isInteger(yearsOfExperience) || yearsOfExperience < 0 || yearsOfExperience > 60) {
+            return bad("Enter years of experience from 0 to 60");
+        }
         const invalid = dobError(dob) ?? resumeError(resume);
         if (invalid || !resume) return bad(invalid ?? "Resume is required");
 
@@ -60,6 +64,7 @@ export async function POST(request: Request) {
                     dob: new Date(`${dob}T00:00:00Z`),
                     address,
                     mobile,
+                    yearsOfExperience,
                     comments: comments || null,
                     resumeFile,
                     resumeName: resume.name.slice(-150),
@@ -81,6 +86,7 @@ export async function POST(request: Request) {
                 Position: opening.title,
                 Email: email,
                 Mobile: mobile,
+                "Years of Experience": String(yearsOfExperience),
                 "Date of Birth": dob,
                 Address: address,
                 Resume: "Attached. Also in the admin panel, under Careers",
