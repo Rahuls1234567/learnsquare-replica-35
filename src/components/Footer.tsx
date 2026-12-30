@@ -9,6 +9,7 @@ const companyLinks = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
   { label: "Our Products", href: "/#products" },
+  { label: "Careers", href: "/careers" },
   { label: "Contact us", href: "/contact" },
   { label: "Admin Login", href: "/admin" },
 ];

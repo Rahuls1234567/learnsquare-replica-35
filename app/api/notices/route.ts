@@ -1,19 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
-
-function getAdminFromRequest(request: Request): { email: string; isAdmin: boolean } | null {
-  const cookie = request.headers.get('cookie') || '';
-  const match = cookie.match(/auth=([^;]+)/);
-  if (!match) return null;
-  try {
-    const decoded = JSON.parse(atob(decodeURIComponent(match[1])));
-    if (decoded?.isAdmin) return decoded;
-    return null;
-  } catch {
-    return null;
-  }
-}
+import { getAdminFromRequest } from "@/lib/session";
 
 const noticeSchema = z.object({
   title: z.string().min(1),
@@ -30,7 +18,7 @@ export async function GET(request: Request) {
 
   try {
     if (isAdmin) {
-      if (!getAdminFromRequest(request)) {
+      if (!await getAdminFromRequest()) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       }
       const notices = await prisma.notice.findMany({
@@ -57,7 +45,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    if (!getAdminFromRequest(request)) {
+    if (!await getAdminFromRequest()) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const body = await request.json();

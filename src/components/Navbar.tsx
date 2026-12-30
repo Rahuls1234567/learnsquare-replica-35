@@ -14,6 +14,7 @@ const navLinks = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
   { label: "Our Products", href: "/#products", hasDropdown: true },
+  { label: "Careers", href: "/careers" },
   { label: "Contact us", href: "/contact" },
   { label: "ERP Enquiry", href: "/aicas#enquiry", highlight: true },
 ];
@@ -135,14 +136,14 @@ const Navbar = () => {
                     width={560}
                     height={224}
                     decoding="async"
-                    className="w-40 md:w-56 h-auto object-contain transition-all duration-500 group-hover:scale-105"
+                    className="w-40 md:w-56 lg:w-40 xl:w-56 h-auto object-contain transition-all duration-500 group-hover:scale-105"
                   />
                 </div>
               </Link>
             </div>
 
             {/* CENTER AREA: Nav Links (Visible on lg+) */}
-            <nav className="hidden lg:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-0 xl:gap-1">
               {navLinks.map((l) => (
                 <div
                   key={l.label}
@@ -158,7 +159,7 @@ const Navbar = () => {
                   {l.highlight ? (
                     <Link
                       href={l.href}
-                      className="relative mx-1 flex items-center gap-1.5 px-4 py-2.5 text-[12px] font-black uppercase tracking-[0.05em] rounded-full text-white overflow-hidden group/erp shadow-[0_4px_18px_-4px_rgba(99,102,241,0.6)] hover:shadow-[0_6px_24px_-4px_rgba(99,102,241,0.8)] hover:-translate-y-0.5 transition-all duration-300"
+                      className="relative mx-1 whitespace-nowrap flex items-center gap-1.5 px-3 xl:px-4 py-2.5 text-[12px] font-black uppercase tracking-[0.05em] rounded-full text-white overflow-hidden group/erp shadow-[0_4px_18px_-4px_rgba(99,102,241,0.6)] hover:shadow-[0_6px_24px_-4px_rgba(99,102,241,0.8)] hover:-translate-y-0.5 transition-all duration-300"
                     >
                       <span
                         className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500"
@@ -173,7 +174,7 @@ const Navbar = () => {
                       onClick={l.hasDropdown ? onProductsClick : undefined}
                       aria-haspopup={l.hasDropdown ? "menu" : undefined}
                       aria-expanded={l.hasDropdown ? showProducts : undefined}
-                      className={`flex items-center gap-1.5 px-3 py-2.5 text-[12.5px] font-bold uppercase tracking-[0.05em] rounded-xl transition-all ${isTransparent ? 'text-slate-200 hover:text-white hover:bg-white/10' : 'text-slate-700 hover:text-primary hover:bg-slate-50'}`}
+                      className={`flex items-center gap-1.5 px-2 xl:px-3 py-2.5 whitespace-nowrap text-[12.5px] font-bold uppercase tracking-[0.05em] rounded-xl transition-all ${isTransparent ? 'text-slate-200 hover:text-white hover:bg-white/10' : 'text-slate-700 hover:text-primary hover:bg-slate-50'}`}
                     >
                       {l.label}
                       {l.hasDropdown && <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isTransparent ? 'text-slate-300' : 'text-slate-400'} ${showProducts ? 'rotate-90' : ''}`} />}

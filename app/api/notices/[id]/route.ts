@@ -1,19 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
-
-function getAdminFromRequest(request: Request): { email: string; isAdmin: boolean } | null {
-  const cookie = request.headers.get('cookie') || '';
-  const match = cookie.match(/auth=([^;]+)/);
-  if (!match) return null;
-  try {
-    const decoded = JSON.parse(atob(decodeURIComponent(match[1])));
-    if (decoded?.isAdmin) return decoded;
-    return null;
-  } catch {
-    return null;
-  }
-}
+import { getAdminFromRequest } from "@/lib/session";
 
 const noticeUpdateSchema = z.object({
   title: z.string().min(1).optional(),
@@ -26,7 +14,7 @@ const noticeUpdateSchema = z.object({
 
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    if (!getAdminFromRequest(request)) {
+    if (!await getAdminFromRequest()) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const params = await context.params;
@@ -60,7 +48,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
 
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    if (!getAdminFromRequest(request)) {
+    if (!await getAdminFromRequest()) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const params = await context.params;

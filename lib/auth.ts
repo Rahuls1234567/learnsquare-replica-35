@@ -18,4 +18,6 @@ export function setAuthCookie(session: AuthSession) {
 
 export function clearAuthCookie() {
     document.cookie = "auth=; path=/; max-age=0";
+    // The httpOnly session cookie can only be removed by the server.
+    fetch("/api/logout", { method: "POST", keepalive: true }).catch(() => {});
 }

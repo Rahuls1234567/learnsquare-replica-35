@@ -1,22 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-
-function getAdminFromRequest(request: Request): { email: string; isAdmin: boolean } | null {
-    const cookie = request.headers.get("cookie") || "";
-    const match = cookie.match(/auth=([^;]+)/);
-    if (!match) return null;
-    try {
-        const decoded = JSON.parse(atob(match[1]));
-        if (decoded?.isAdmin) return decoded;
-        return null;
-    } catch {
-        return null;
-    }
-}
+import { getAdminFromRequest } from "@/lib/session";
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const auth = getAdminFromRequest(request);
+        const auth = await getAdminFromRequest();
         if (!auth) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
@@ -46,7 +34,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const auth = getAdminFromRequest(request);
+        const auth = await getAdminFromRequest();
         if (!auth) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }

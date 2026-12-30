@@ -1,21 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
-
-function parseAuthFromRequest(request: Request): { email: string; id: number; isAdmin: boolean } | null {
-    const cookie = request.headers.get('cookie') || '';
-    const match = cookie.match(/auth=([^;]+)/);
-    if (!match) return null;
-    try {
-        return JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
-    } catch {
-        return null;
-    }
-}
+import { getSession } from '@/lib/session';
 
 export async function POST(request: Request) {
     try {
-        const auth = parseAuthFromRequest(request);
+        const auth = await getSession();
         if (!auth) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }

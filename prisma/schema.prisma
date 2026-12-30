@@ -168,3 +168,32 @@ model Media {
   size       Int
   uploadedAt DateTime @default(now())
 }
+
+// Openings listed on /careers, managed from /admin/careers.
+model JobOpening {
+  id          Int      @id @default(autoincrement())
+  title       String   @unique
+  description String   @db.Text
+  isActive    Boolean  @default(true)
+  isFeatured  Boolean  @default(false) // full-width card below the others
+  createdAt   DateTime @default(now())
+}
+
+// Applications from /careers. `role` is a copy of the opening's title, so an
+// application stays readable after the opening is edited or deleted. Resume
+// files live on disk under `private/resumes/` (never publicly served).
+model JobApplication {
+  id         Int      @id @default(autoincrement())
+  role       String
+  name       String
+  email      String
+  dob        DateTime @db.Date
+  address    String   @db.Text
+  mobile     String
+  comments   String?  @db.Text
+  resumeFile String
+  resumeName String
+  remarks    String?  @db.Text
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}

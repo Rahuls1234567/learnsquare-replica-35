@@ -1,9 +1,10 @@
 "use client";
 
+import { clearAuthCookie } from "@/lib/auth";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { LogOut, FileText, Users, Mail, BookOpen, GraduationCap, RefreshCw, X, User, Edit3, MessageSquare, ExternalLink, Eye, Save } from "lucide-react";
+import { LogOut, FileText, Users, Mail, BookOpen, GraduationCap, RefreshCw, X, User, Edit3, MessageSquare, ExternalLink, Eye, Save, Briefcase } from "lucide-react";
 import { useAdmin } from "@/src/context/AdminContext";
 import {
     Dialog,
@@ -129,6 +130,7 @@ export default function AdminPage() {
     const [viewRow, setViewRow] = useState<Record<string, unknown> | null>(null);
     const [remarksDraft, setRemarksDraft] = useState("");
     const [remarksSaving, setRemarksSaving] = useState(false);
+    const [newApplications, setNewApplications] = useState(0);
 
     useEffect(() => {
         setMounted(true);
@@ -162,6 +164,14 @@ export default function AdminPage() {
             }
         };
         fetchReports();
+    }, [mounted]);
+
+    useEffect(() => {
+        if (!mounted) return;
+        fetch("/api/admin/careers")
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => setNewApplications(data?.applications.filter((a: { isRead: boolean }) => !a.isRead).length ?? 0))
+            .catch(() => {});
     }, [mounted]);
 
     const refreshReports = async () => {
@@ -262,7 +272,7 @@ export default function AdminPage() {
     };
 
     const logout = () => {
-        document.cookie = "auth=; path=/; max-age=0";
+        clearAuthCookie();
         router.replace("/login");
     };
 
@@ -311,6 +321,16 @@ export default function AdminPage() {
                     >
                         <ExternalLink className="w-4 h-4" />
                         Client Partnerships
+                    </Link>
+                    <Link
+                        href="/admin/careers"
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 text-sm font-bold transition-all border border-purple-100"
+                    >
+                        <Briefcase className="w-4 h-4" />
+                        Careers
+                        {newApplications > 0 && (
+                            <span className="rounded-full bg-purple-600 px-2 py-0.5 text-xs text-white">{newApplications} new</span>
+                        )}
                     </Link>
                     <button
                         onClick={() => setNoticeBoardOpen(true)}

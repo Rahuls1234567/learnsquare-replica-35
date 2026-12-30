@@ -1,19 +1,6 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
-
-async function getAdminFromRequest(): Promise<{ email: string; isAdmin: boolean } | null> {
-    try {
-        const cookieStore = await cookies();
-        const authCookie = cookieStore.get("auth");
-        if (!authCookie?.value) return null;
-        const decoded = JSON.parse(atob(decodeURIComponent(authCookie.value)));
-        if (decoded?.isAdmin) return decoded;
-        return null;
-    } catch {
-        return null;
-    }
-}
+import { getAdminFromRequest } from "@/lib/session";
 
 /**
  * Admin POST: Save team cards as raw JSON (bypasses HTML sanitization).

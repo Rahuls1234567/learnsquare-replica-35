@@ -53,6 +53,11 @@ export const PAGE_SEO = {
         title: "Contact LEARNSQUARE | Get in Touch with Our Hyderabad Team",
         description: "Contact LEARNSQUARE in Begumpet, Hyderabad for product demos, college partnerships, training enquiries or support. Call, email or send us a message.",
     },
+    careers: {
+        path: "/careers",
+        title: "Careers at LEARNSQUARE | Open Positions in Hyderabad",
+        description: "Apply to LEARNSQUARE: openings for Trainers, Software Engineers, Product Analysts, Interns and Channel Partners. Send your resume online.",
+    },
     login: {
         path: "/login",
         title: "Login | Access Your LEARNSQUARE Student Account Securely",

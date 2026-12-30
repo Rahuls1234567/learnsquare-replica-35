@@ -22,6 +22,9 @@ function loadLogoBase64(): string | null {
 interface EnquiryNotificationParams {
     product: string;
     fields: Record<string, string | undefined>;
+    subject?: string;
+    heading?: string;
+    file?: { name: string; content: Buffer };
 }
 
 function escapeHtml(value: string) {
@@ -32,7 +35,7 @@ function escapeHtml(value: string) {
         .replace(/"/g, '&quot;');
 }
 
-function buildEmailHtml(product: string, fields: Record<string, string | undefined>, hasLogo: boolean) {
+function buildEmailHtml(product: string, fields: Record<string, string | undefined>, hasLogo: boolean, heading = 'New Enquiry Received') {
     const entries = Object.entries(fields).filter(([, value]) => value) as [string, string][];
     const messageEntry = entries.find(([key]) => key.toLowerCase() === 'message');
     const detailEntries = entries.filter(([key]) => key.toLowerCase() !== 'message');
@@ -69,7 +72,7 @@ function buildEmailHtml(product: string, fields: Record<string, string | undefin
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>New ${escapeHtml(product)} Enquiry</title>
+    <title>${escapeHtml(heading)}</title>
   </head>
   <body style="margin:0;padding:0;background-color:#0a0a12;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;">New ${escapeHtml(product)} enquiry from ${escapeHtml(name)}</div>
@@ -86,7 +89,7 @@ function buildEmailHtml(product: string, fields: Record<string, string | undefin
                         <tr>
                           ${logoUrl ? `<td style="vertical-align:middle;padding-right:10px;"><img src="${logoUrl}" width="30" height="34" alt="Learnsquare" style="display:block;border:0;border-radius:6px;background:rgba(255,255,255,0.15);" /></td>` : ''}
                           <td style="vertical-align:middle;font-size:20px;font-weight:800;color:#ffffff;letter-spacing:0.02em;">
-                            LEARN<span style="color:#d9c9ff;">SQUARE</span>
+                            LEARNSQUARE
                           </td>
                         </tr>
                       </table>
@@ -96,7 +99,7 @@ function buildEmailHtml(product: string, fields: Record<string, string | undefin
                     </td>
                   </tr>
                 </table>
-                <div style="margin-top:16px;font-size:22px;font-weight:700;color:#ffffff;">New Enquiry Received</div>
+                <div style="margin-top:16px;font-size:22px;font-weight:700;color:#ffffff;">${escapeHtml(heading)}</div>
                 <div style="margin-top:4px;font-size:13px;color:#e6ddff;">${escapeHtml(name)} just submitted a request through the website.</div>
               </td>
             </tr>
@@ -127,7 +130,7 @@ function buildEmailText(product: string, fields: Record<string, string | undefin
     return [`New ${product} Enquiry`, '', ...entries.map(([key, value]) => `${key}: ${value}`)].join('\n');
 }
 
-export async function sendEnquiryNotification({ product, fields }: EnquiryNotificationParams) {
+export async function sendEnquiryNotification({ product, fields, subject, heading, file }: EnquiryNotificationParams) {
     if (!apiKey) {
         console.warn('SENDGRID_API_KEY not set, skipping enquiry email notification');
         return;
@@ -146,20 +149,17 @@ export async function sendEnquiryNotification({ product, fields }: EnquiryNotifi
             to: toEmail,
             from: { email: fromEmail, name: 'Learnsquare Enquiries' },
             replyTo: fields['Email'],
-            subject: `New ${product} Enquiry — ${fields['Name'] ?? ''}`.trim(),
-            html: buildEmailHtml(product, fields, Boolean(logoBase64)),
+            subject: subject ?? `New ${product} Enquiry — ${fields['Name'] ?? ''}`.trim(),
+            html: buildEmailHtml(product, fields, Boolean(logoBase64), heading),
             text: buildEmailText(product, fields),
-            attachments: logoBase64
-                ? [
-                      {
-                          content: logoBase64,
-                          filename: 'learnsquare-logo.png',
-                          type: 'image/png',
-                          disposition: 'inline',
-                          content_id: LOGO_CID,
-                      } as unknown as sgMail.MailDataRequired['attachments'][number],
-                  ]
-                : undefined,
+            attachments: [
+                ...(logoBase64
+                    ? [{ content: logoBase64, filename: 'learnsquare-logo.png', type: 'image/png', disposition: 'inline', content_id: LOGO_CID }]
+                    : []),
+                ...(file
+                    ? [{ content: file.content.toString('base64'), filename: file.name, disposition: 'attachment' }]
+                    : []),
+            ] as unknown as sgMail.MailDataRequired['attachments'],
         });
     } catch (error) {
         console.error(`Failed to send ${product} enquiry email:`, error);

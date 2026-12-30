@@ -1,6 +1,17 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
+import { setSessionCookie, type Session } from '@/lib/session';
+
+async function signedIn(session: Session) {
+    const response = NextResponse.json({
+        success: true,
+        user: { id: session.id, email: session.email },
+        isAdmin: session.isAdmin,
+    });
+    await setSessionCookie(response, session);
+    return response;
+}
 
 export async function POST(request: Request) {
     try {
@@ -15,11 +26,7 @@ export async function POST(request: Request) {
         if (adminRecord) {
             const valid = await bcrypt.compare(password, adminRecord.password);
             if (valid) {
-                return NextResponse.json({
-                    success: true,
-                    user: { id: adminRecord.id, email: adminRecord.email },
-                    isAdmin: true,
-                });
+                return await signedIn({ id: adminRecord.id, email: adminRecord.email, isAdmin: true });
             }
         }
 
@@ -32,7 +39,7 @@ export async function POST(request: Request) {
         if (!valid) {
             return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
         }
-        return NextResponse.json({ success: true, user: { id: user.id, email: user.email }, isAdmin: false });
+        return await signedIn({ id: user.id, email: user.email, isAdmin: false });
     } catch (error) {
         console.error('Login error:', error);
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
