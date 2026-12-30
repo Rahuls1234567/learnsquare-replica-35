@@ -51,3 +51,6 @@ out
 .pm2/
 .vercel/
 .netlify/
+
+# Uploaded resumes (personal data, never commit)
+/private

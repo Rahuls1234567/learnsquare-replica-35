@@ -1,5 +1,6 @@
 "use client";
 
+import { clearAuthCookie } from "@/lib/auth";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -88,7 +89,7 @@ export default function AdminImagesPage() {
     }, [mounted, fetchImages]);
 
     const logout = () => {
-        document.cookie = "auth=; path=/; max-age=0";
+        clearAuthCookie();
         router.replace("/login");
     };
 

@@ -4,19 +4,7 @@ import { join } from "path";
 import { existsSync, mkdirSync } from "fs";
 import { prisma } from "@/lib/prisma";
 import { MEDIA_DIR, ALLOWED_IMAGE_EXTS, mimeForExt } from "@/lib/media";
-
-function getAdminFromRequest(request: Request): { email: string; isAdmin: boolean } | null {
-    const cookie = request.headers.get("cookie") || "";
-    const match = cookie.match(/auth=([^;]+)/);
-    if (!match) return null;
-    try {
-        const decoded = JSON.parse(atob(match[1]));
-        if (decoded?.isAdmin) return decoded;
-        return null;
-    } catch {
-        return null;
-    }
-}
+import { getAdminFromRequest } from "@/lib/session";
 
 function ensureMediaDir() {
     if (!existsSync(MEDIA_DIR)) {
@@ -26,7 +14,7 @@ function ensureMediaDir() {
 
 // GET - List all images (uploaded media from the DB + built-in /public/images assets)
 export async function GET(request: NextRequest) {
-    const auth = getAdminFromRequest(request);
+    const auth = await getAdminFromRequest();
     if (!auth) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -80,7 +68,7 @@ export async function GET(request: NextRequest) {
 
 // POST - Upload image
 export async function POST(request: NextRequest) {
-    const auth = getAdminFromRequest(request);
+    const auth = await getAdminFromRequest();
     if (!auth) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -145,7 +133,7 @@ export async function POST(request: NextRequest) {
 
 // DELETE - Delete image
 export async function DELETE(request: NextRequest) {
-    const auth = getAdminFromRequest(request);
+    const auth = await getAdminFromRequest();
     if (!auth) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

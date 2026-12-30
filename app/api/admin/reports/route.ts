@@ -1,27 +1,15 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
+import { getAdminFromRequest } from "@/lib/session";
 
 const LIST_TYPES = ['contact', 'syntaxwork', 'aicas', 'trainingRequest', 'testPrepPro', 'enrolment', 'semesterPrep'] as const;
 
-async function getAdminFromRequest(): Promise<{ email: string; isAdmin: boolean } | null> {
-    try {
-        const cookieStore = await cookies();
-        const authCookie = cookieStore.get('auth');
-
-        if (!authCookie?.value) return null;
-
-        const decoded = JSON.parse(atob(decodeURIComponent(authCookie.value)));
-
-        if (decoded?.isAdmin) return decoded;
-        return null;
-    } catch {
-        return null;
-    }
-}
-
 export async function GET(request: Request) {
     try {
+        if (!(await getAdminFromRequest())) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
         const { searchParams } = new URL(request.url);
         const list = searchParams.get('list');
 

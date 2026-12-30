@@ -1,5 +1,6 @@
 "use client";
 
+import { clearAuthCookie } from "@/lib/auth";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -161,7 +162,7 @@ export default function AdminContentPage() {
                     </Link>
                     <button
                         onClick={() => {
-                            document.cookie = "auth=; path=/; max-age=0";
+                            clearAuthCookie();
                             router.replace("/admin/login");
                         }}
                         className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm"

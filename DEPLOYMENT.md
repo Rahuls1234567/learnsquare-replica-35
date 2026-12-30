@@ -39,6 +39,10 @@ Create `.env` file (copy from `.env.example` if exists, or create new):
 # Database - update with YOUR server/hosted DB URL
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
 
+# Signs the login session. Required: nobody can log in without it.
+# Generate with: node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+SESSION_SECRET=
+
 # Your site URL (for emails, links, etc.)
 NEXT_PUBLIC_SITE_URL=https://yourdomain.com
 ```
@@ -136,6 +140,8 @@ server {
         proxy_set_header Connection 'upgrade';
         proxy_set_header Host $host;
         proxy_cache_bypass $http_upgrade;
+        # Resume uploads on /careers are up to 5 MB (nginx allows only 1 MB by default)
+        client_max_body_size 6m;
     }
 }
 ```
@@ -148,11 +154,17 @@ server {
 |------|---------|
 | 1 | `git pull` |
 | 2 | `npm install` |
-| 3 | Create `.env` with `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL` |
+| 3 | Create `.env` with `DATABASE_URL`, `SESSION_SECRET` and `NEXT_PUBLIC_SITE_URL` |
 | 4 | `npx prisma migrate deploy` |
 | 5 | `npm run db:seed` *(first time only)* |
 | 6 | `npm run build` |
 | 7 | `npm run start` or `pm2 restart learnsquare` |
+
+---
+
+## Uploaded Files
+
+Resumes from `/careers` are saved in `private/resumes/` and uploaded images in `media/`. Neither is in Git, so back up both folders and keep them when redeploying.
 
 ---
 
